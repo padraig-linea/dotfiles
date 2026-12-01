@@ -7,7 +7,7 @@
     "defaultProfile": "{881a6f90-e1dd-4b4e-9ebc-6b964c5f5166}",
     "initialCols": 190,
     "initialRows": 90,
-    "keybindings": 
+    "keybindings":
     [
         {
             "id": "Terminal.CopyToClipboard",
@@ -22,25 +22,25 @@
             "keys": "alt+shift+d"
         }
     ],
-    "newTabMenu": 
+    "newTabMenu":
     [
         {
             "type": "remainingProfiles"
         }
     ],
-    "profiles": 
+    "profiles":
     {
-        "defaults": 
+        "defaults":
         {
             "colorScheme": "One Half Light"
         },
-        "list": 
+        "list":
         [
             {
                 "adjustIndistinguishableColors": "always",
                 "colorScheme": "Tango Light",
                 "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-                "font": 
+                "font":
                 {
                     "face": "Cascadia Code"
                 },
@@ -65,7 +65,7 @@
             {
                 "adjustIndistinguishableColors": "always",
                 "commandline": "\"C:\\Program Files\\Git\\bin\\bash.exe\" -i -l",
-                "font": 
+                "font":
                 {
                     "face": "Cascadia Code"
                 },
@@ -74,7 +74,7 @@
                 "icon": "C:\\Program Files\\Git\\ucrt64\\share\\git\\git-for-windows.ico",
                 "name": "Git Bash",
                 "opacity": 85,
-                "startingDirectory": "A:\\Projects\\Onion",
+                "startingDirectory": "W:\\Projects\\Onion",
                 "useAcrylic": true
             },
             {
