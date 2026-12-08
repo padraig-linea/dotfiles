@@ -1,25 +1,77 @@
 {
-    "workbench.colorTheme": "Light 2026",
     "security.workspace.trust.untrustedFiles": "open",
     "editor.lineNumbers": "relative",
-    "editor.cursorSurroundingLines": 10,
+    "editor.cursorSurroundingLines": 12,
     "editor.cursorSurroundingLinesStyle": "all",
     "extensions.experimental.affinity": {
         "asvetliakov.vscode-neovim": 1
     },
     "workbench.activityBar.location": "top",
-    "mcuxpresso.sdks": [],
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
     "memory-inspector.debugTypes": [
         "gdb",
         "embedded-debug",
         "arm-debugger",
-        "gdbtarget",
         "mcuxpresso-debug"
     ],
     "vscode-serial-monitor.lineEnding": "\r",
     "memory-inspector.columns.ascii": true,
     "memory-inspector.columns.variables": true,
+    "mermaid.vscode.light": "default",
+    "html.format.wrapLineLength": 160,
+    "cSpell.language": "en-GB",
+    "editor.minimap.enabled": false,
+    "cSpell.userWords": [
+        "Pádraig",
+        "Xpresso"
+    ],
+    "git.openRepositoryInParentFolders": "always",
+    "[markdown]": {
+        "editor.defaultFormatter": "yzhang.markdown-all-in-one"
+    },
+    "gitlens.views.searchAndCompare.avatars": false,
+    "gitlens.views.scm.grouped.views": {
+        "commits": true,
+        "branches": true,
+        "remotes": true,
+        "stashes": true,
+        "tags": true,
+        "worktrees": true,
+        "contributors": true,
+        "fileHistory": false,
+        "repositories": true,
+        "searchAndCompare": true,
+        "launchpad": false
+    },
+    "python.analysis.typeCheckingMode": "standard",
+    "workbench.colorTheme": "Light 2026",
+    "vscode-neovim.neovimInitVimPaths.win32": "C:\\Users\\PádraigOwens\\AppData\\Local\\nvim\\init.lua",
+    "vscode-neovim.neovimExecutablePaths.win32": "C:\\Program Files\\Neovim\\bin\\nvim.exe",
+    "remote.SSH.remotePlatform": {
+        "debugpc": "windows"
+    },
     "workbench.startupEditor": "none",
-    "update.showReleaseNotes": false,
-    "git.openRepositoryInParentFolders": "always"
+    "terminal.integrated.profiles.windows": {
+        "PowerShell": {
+            "source": "PowerShell",
+            "icon": "terminal-powershell"
+        },
+        "Command Prompt": {
+            "path": [
+                "${env:windir}\\Sysnative\\cmd.exe",
+                "${env:windir}\\System32\\cmd.exe"
+            ],
+            "args": [],
+            "icon": "terminal-cmd"
+        },
+        "Git Bash": {
+            "path": "C:\\Program Files\\Git\\usr\\bin\\bash.exe",
+            "args": [
+                "--login",
+                "-i"
+            ]
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "Git Bash",
+    "mcuxpresso.sdks": []
 }

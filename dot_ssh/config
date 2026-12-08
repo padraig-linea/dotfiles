@@ -10,3 +10,15 @@ Host github.com-personal
     User git
     IdentityFile ~/.ssh/gh_personal
     IdentitiesOnly yes
+
+Host debugpc 
+    HostName fg-50gz1d4.linea.local
+    User padraig-ssh
+    IdentityFile ~/.ssh/id_ed25519_debugpc
+    IdentitiesOnly yes
+    ServerAliveInterval 30
+
+Host github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
