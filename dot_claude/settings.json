@@ -1,5 +1,5 @@
 {
-  "model": "claude-fable-5-2",
+  "model": "claude-opus-5-5",
   "hooks": {
     "Stop": [
       {
@@ -106,5 +106,6 @@
       "**Org-specific CLIs**: None configured",
       "routine under C:\\Projects\\onion\\WhiteChip2\\ prefix: build, test, and provisioning scripts (BuildTools/Build.py, RunProvisioner.py, etc.) within this checkout"
     ]
-  }
+  },
+  "autoUpdatesChannel": "latest"
 }
