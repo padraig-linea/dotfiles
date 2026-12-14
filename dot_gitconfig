@@ -7,3 +7,5 @@
 	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
 [difftool]
 	prompt = false
+[safe]
+	directory = *
