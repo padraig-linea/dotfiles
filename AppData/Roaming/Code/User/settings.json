@@ -73,5 +73,7 @@
         }
     },
     "terminal.integrated.defaultProfile.windows": "Git Bash",
-    "mcuxpresso.sdks": []
+    "mcuxpresso.sdks": [],
+    "update.showReleaseNotes": false,
+    "gitlens.views.searchAndCompare.files.layout": "tree"
 }

@@ -1,26 +1,13 @@
-# Automatically starting the SSH agent
-env=~/.ssh/agent.env
-
-agent_load_env () { test -f "$env" && . "$env" >| /dev/null ; }
-
-agent_start () {
-    (umask 077; ssh-agent >| "$env")
-    . "$env" >| /dev/null ; }
-
-agent_load_env
-
-# agent_run_state: 0=agent running w/ key; 1=agent w/o key; 2=agent not running
-agent_run_state=$(ssh-add -l >| /dev/null 2>&1; echo $?)
-
-if [ ! "$SSH_AUTH_SOCK" ] || [ $agent_run_state = 2 ]; then
-    agent_start
-    ssh-add ~/.ssh/id_ed25519_debugpc
-elif [ "$SSH_AUTH_SOCK" ] && [ $agent_run_state = 1 ]; then
-    ssh-add ~/.ssh/id_ed25519_debugpc
+# SSH agent: on Windows, use the Windows OpenSSH agent (the ssh-agent service).
+# It keeps keys across reboots, so no agent is started here. Load a key once with:
+#     ssh-add ~/.ssh/id_ed25519_debugpc
+# Git's MSYS ssh tools cannot reach that agent, so put the Windows ones first on
+# PATH. Programs launched from this shell (e.g. `code .`) then find them too.
+# SSH_AUTH_SOCK must stay unset: the Windows tools fail if it names an MSYS socket.
+if [ -x /c/Windows/System32/OpenSSH/ssh-add.exe ]; then
+    unset SSH_AUTH_SOCK SSH_AGENT_PID
+    PATH="/c/Windows/System32/OpenSSH:$PATH"
 fi
-
-unset env
-
 
 
 # Added by Patrick
@@ -211,3 +198,8 @@ case $- in *i*)
     ;;
 esac
 export LANG=en_IE.UTF-8
+
+# Use the native Windows ssh client for interactive sessions. Git's MSYS ssh
+# drops the connection on terminal resize ("poll: No error").
+# The printf switches win32-input-mode off again after an unclean exit.
+ssh() { /c/Windows/System32/OpenSSH/ssh.exe "$@"; printf '\e[?9001l'; }

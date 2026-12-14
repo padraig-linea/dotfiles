@@ -96,6 +96,12 @@ Nothing reaches GitHub until that push happens.
 - `dot_bashrc`, `dot_bash_profile` — Git Bash shell config (fully portable, no OS branching needed)
 - `dot_gitconfig` — global git identity (name/email)
 - `dot_ssh/config` — SSH host aliases/settings only, never keys (started empty — see `CONFIGURATION.md`)
+- `dot_ssh/encrypted_id_ed25519_debugpc.age` + `dot_ssh/id_ed25519_debugpc.pub` — the SSH key
+  pair for `debugpc`. The private key is age-encrypted; see "Encrypted files" below
+- `dot_ssh/encrypted_id_ed25519_github.age` + `dot_ssh/id_ed25519_github.pub` — the SSH key
+  pair for GitHub, encrypted the same way
+- `.chezmoi.toml.tmpl` — generates chezmoi's own config (`~/.config/chezmoi/chezmoi.toml`) on
+  `chezmoi init`, and stops with instructions if the age key file is missing
 - `dot_minttyrc` — mintty font config. Windows/Git-Bash-only; excluded on Linux via `.chezmoiignore`
 - `dot_vscode/extensions.txt` — list of installed VS Code extension IDs (portable, no branching)
 - `winget-packages.json` — list of winget-installed software (like `pip freeze`, but for
@@ -110,8 +116,9 @@ Nothing reaches GitHub until that push happens.
 
 ## What's deliberately NOT tracked
 
-- **SSH keys** (`~/.ssh/`) — these are secrets. Copy them to a new machine yourself, over a
-  secure channel, separately from this repo.
+- **Other SSH keys** (`~/.ssh/`) — only the `debugpc` and GitHub keys are tracked
+  (encrypted). Any other key is a secret: add it with `chezmoi add --encrypt`, or copy it to
+  a new machine yourself over a secure channel.
 - **Neovim plugin data** (`nvim-data`) — this is just downloaded plugin code. It's rebuilt
   automatically from `lazy-lock.json` via a `run_onchange_after_` script (see below), so
   committing it would be dead weight.
@@ -125,13 +132,35 @@ Nothing reaches GitHub until that push happens.
 - Linux: see [chezmoi's install page](https://www.chezmoi.io/install/) for your distro's
   package manager, or the one-line installer script.
 
-**2. Get your SSH key onto the new machine first**, some other way (USB stick, secure
-transfer, etc.) — needed before you can clone this repo over SSH.
+**2. Restore the age key file from Proton Pass.** Open the Proton Pass entry
+**`decrypt_ssh_config_key`** and save its contents (three lines, the last starts
+`AGE-SECRET-KEY-`) to:
+- Windows: `C:\Users\<you>\.config\chezmoi\key.txt`
+- Linux: `~/.config/chezmoi/key.txt`
+
+chezmoi needs this file to decrypt the `debugpc` and GitHub SSH private keys. Step 3 stops with a
+"Missing age key file" message if it is absent. See "Encrypted files" below.
 
 **3. Initialize and apply in one step:**
 ```bash
-chezmoi init --apply --less-interactive git@github.com:padraig-linea/dotfiles.git
+chezmoi init --apply --less-interactive https://github.com/padraig-linea/dotfiles.git
 ```
+This clones over HTTPS, so it needs no SSH key. Git asks you to sign in to GitHub. (Do not
+use the SSH form `git@github.com:...` here: the GitHub SSH key only arrives once this step
+has run.)
+
+**3a. Load the `debugpc` key into the Windows SSH agent** (Windows only, once per machine).
+In an **administrator** PowerShell, enable the agent service, which is disabled by default:
+```powershell
+Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent
+```
+Then, in a normal terminal:
+```powershell
+ssh-add $HOME\.ssh\id_ed25519_debugpc
+```
+It asks for the key's passphrase once (also stored in Proton Pass). The agent keeps the key
+across reboots. After that, `ssh debugpc` and VS Code Remote-SSH connect without a prompt.
+
 **Always use `--less-interactive` (or `--interactive`) on a new machine, never bare
 `chezmoi apply` or `--force`.** By default, `chezmoi apply` only prompts about files it
 previously wrote and that changed since — for files that already exist but were never
@@ -150,6 +179,27 @@ taste; `CurrentUser` doesn't need admin):
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 then re-run `chezmoi apply --less-interactive`.
+
+## Encrypted files
+
+chezmoi encrypts individual files with [age](https://age-encryption.org/) (built into
+chezmoi, nothing extra to install). Only files added with `chezmoi add --encrypt` are
+encrypted; everything else in this repo is plain text. Currently that is two files:
+- `dot_ssh/encrypted_id_ed25519_debugpc.age` → `~/.ssh/id_ed25519_debugpc`
+- `dot_ssh/encrypted_id_ed25519_github.age` → `~/.ssh/id_ed25519_github`
+
+
+- **The age key file** is `~/.config/chezmoi/key.txt`. It decrypts every encrypted file here.
+  It is **never committed**. Its only backup is the Proton Pass entry
+  **`decrypt_ssh_config_key`**. If both copies are lost, the encrypted files cannot be
+  recovered: generate new SSH keys and add their public halves to `debugpc` and GitHub again.
+- **The `debugpc` key keeps its own passphrase** as a second layer. `chezmoi apply` restores
+  the key file; `ssh-add` (step 3a above) asks for the passphrase.
+- **The GitHub key has no passphrase** (as of 2026-12-14), so age is its only protection in
+  this repo. Anyone holding `key.txt` and a copy of the repo can use it.
+- **To encrypt another secret:** `chezmoi add --encrypt ~/<path>`, then commit and push.
+- **The Windows SSH agent's copy of a key does not move between machines.** It is stored in
+  the registry, tied to the Windows account. The key file is what gets backed up.
 
 ## This repo is config only — software still needs installing separately
 
