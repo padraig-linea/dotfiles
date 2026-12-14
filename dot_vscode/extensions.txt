@@ -29,6 +29,5 @@ streetsidesoftware.code-spell-checker
 tomoki1207.pdf
 uloco.theme-bluloco-dark
 uloco.theme-bluloco-light
-vscodevim.vim
 yzhang.markdown-all-in-one
 zainchen.json
