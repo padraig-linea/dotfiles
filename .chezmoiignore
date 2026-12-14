@@ -9,6 +9,17 @@ AppData/Local/Packages
 .config/Code
 .config/nvim
 {{ end }}
+{{- /*
+  SSH key pairs (private and .pub) are only deployed on machines that answered
+  yes to "Restore SSH private keys" at `chezmoi init` (see .chezmoi.toml.tmpl).
+  Elsewhere they are ignored: chezmoi never decrypts them, and a key generated
+  locally under the same name causes no drift. The pattern covers any key
+  named id_*, so a key added later needs no change here. A machine that has
+  not re-run `chezmoi init` yet has no answer stored and is treated as "no".
+*/}}
+{{ if not (dig "restoreSshKeys" false .) }}
+.ssh/id_*
+{{ end }}
 README.md
 CONFIGURATION.md
 export-claude-memory.sh

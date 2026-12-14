@@ -132,14 +132,17 @@ Nothing reaches GitHub until that push happens.
 - Linux: see [chezmoi's install page](https://www.chezmoi.io/install/) for your distro's
   package manager, or the one-line installer script.
 
-**2. Restore the age key file from Proton Pass.** Open the Proton Pass entry
+**2. Restore the age key file from Proton Pass** — only on a machine that should hold your
+SSH private keys. Skip this step on a machine that should not (e.g. `debugpc`, a shared or
+test machine), and answer **no** to the question in step 3. Open the Proton Pass entry
 **`decrypt_ssh_config_key`** and save its contents (three lines, the last starts
 `AGE-SECRET-KEY-`) to:
 - Windows: `C:\Users\<you>\.config\chezmoi\key.txt`
 - Linux: `~/.config/chezmoi/key.txt`
 
-chezmoi needs this file to decrypt the `debugpc` and GitHub SSH private keys. Step 3 stops with a
-"Missing age key file" message if it is absent. See "Encrypted files" below.
+chezmoi needs this file to decrypt the `debugpc` and GitHub SSH private keys. If you answer
+yes in step 3 and the file is absent, step 3 stops with a "Missing age key file" message.
+See "Encrypted files" below.
 
 **3. Initialize and apply in one step:**
 ```bash
@@ -148,6 +151,14 @@ chezmoi init --apply --less-interactive --keep-going https://github.com/padraig-
 This clones over HTTPS, so it needs no SSH key. Git asks you to sign in to GitHub. (Do not
 use the SSH form `git@github.com:...` here: the GitHub SSH key only arrives once this step
 has run.)
+
+It asks one question, once per machine:
+```
+Restore SSH private keys on this machine (needs the age key file from Proton Pass)?
+```
+- **yes** — restores the `debugpc` and GitHub key pairs. Needs `key.txt` from step 2.
+- **no** — skips every `~/.ssh/id_*` file. `key.txt` is not needed. Everything else in this
+  repo, including `~/.ssh/config`, is applied as normal. Then skip step 3a.
 
 `--keep-going` makes chezmoi continue past a file or script that fails, then list the errors
 at the end. Without it, the first error stops everything after it. **Expect two errors on a
@@ -227,7 +238,17 @@ encrypted; everything else in this repo is plain text. Currently that is two fil
   the key file; `ssh-add` (step 3a above) asks for the passphrase.
 - **The GitHub key has no passphrase** (as of 2026-12-14), so age is its only protection in
   this repo. Anyone holding `key.txt` and a copy of the repo can use it.
-- **To encrypt another secret:** `chezmoi add --encrypt ~/<path>`, then commit and push.
+- **Machines without the keys.** A machine that answered no at `chezmoi init` ignores every
+  `~/.ssh/id_*` file (private and `.pub`), via `.chezmoiignore`. chezmoi never decrypts them
+  there and reports no drift for them. Such a machine can hold its own key under the same
+  name, e.g. a GitHub key generated locally as `~/.ssh/id_ed25519_github`; the shared
+  `~/.ssh/config` already points at that name. This controls which files are written, not
+  access: the encrypted keys are still in the repo clone, and `key.txt` would decrypt them.
+- **To change the answer later:** edit `restoreSshKeys` in `~/.config/chezmoi/chezmoi.toml`,
+  or delete that file and run `chezmoi init` again. Changing yes to no stops chezmoi managing
+  the key files; it does not delete them.
+- **To encrypt another secret:** `chezmoi add --encrypt ~/<path>`, then commit and push. An
+  SSH key named `id_*` is covered by the same question automatically.
 - **The Windows SSH agent's copy of a key does not move between machines.** It is stored in
   the registry, tied to the Windows account. The key file is what gets backed up.
 

@@ -4,13 +4,29 @@
   The repo holds age-encrypted files: the SSH private keys for debugpc and
   GitHub. chezmoi needs the age identity file (key.txt) to decrypt them. That
   file is never committed. It lives in Proton Pass as 'decrypt_ssh_config_key'.
+
+  `chezmoi init` asks once per machine whether to restore those keys:
+    yes -> key.txt must exist; init stops with instructions if it does not.
+    no  -> .chezmoiignore skips the key files, so key.txt is not needed and
+           this machine can keep its own keys under the same file names.
+  The answer is stored in the generated config. To change it later, edit
+  restoreSshKeys in ~/.config/chezmoi/chezmoi.toml, or delete that file and
+  run `chezmoi init` again.
 */ -}}
+{{- $restore := promptBoolOnce . "restoreSshKeys" "Restore SSH private keys on this machine (needs the age key file from Proton Pass)" -}}
 {{- $key := joinPath .chezmoi.homeDir ".config" "chezmoi" "key.txt" -}}
-{{- if not (stat $key) -}}
-{{-   fail (printf "\n\nMissing age key file: %s\n\nOpen Proton Pass, find the entry 'decrypt_ssh_config_key', and save its contents to that path.\nThen run 'chezmoi init' again.\nSee README.md, section 'Setting up on a brand new machine'.\n" $key) -}}
+{{- if and $restore (not (stat $key)) -}}
+{{-   fail (printf "\n\nMissing age key file: %s\n\nYou answered yes to restoring SSH private keys, and that needs the age key file.\nOpen Proton Pass, find the entry 'decrypt_ssh_config_key', and save its contents to that path.\nThen run 'chezmoi init' again.\n(If this machine should not hold your SSH keys, run 'chezmoi init' again and answer no.)\nSee README.md, section 'Setting up on a brand new machine'.\n" $key) -}}
 {{- end -}}
+{{- if $restore -}}
 encryption = "age"
+
+{{ end -}}
+[data]
+    restoreSshKeys = {{ $restore }}
+{{- if $restore }}
 
 [age]
     identity = {{ $key | quote }}
     recipient = "age1ht46f37rste86mr3dfwxl5nwm2dwdxfffeuj59wgg8puj4vlwq3qmqlyst"
+{{- end }}
