@@ -143,11 +143,17 @@ chezmoi needs this file to decrypt the `debugpc` and GitHub SSH private keys. St
 
 **3. Initialize and apply in one step:**
 ```bash
-chezmoi init --apply --less-interactive https://github.com/padraig-linea/dotfiles.git
+chezmoi init --apply --less-interactive --keep-going https://github.com/padraig-linea/dotfiles.git
 ```
 This clones over HTTPS, so it needs no SSH key. Git asks you to sign in to GitHub. (Do not
 use the SSH form `git@github.com:...` here: the GitHub SSH key only arrives once this step
 has run.)
+
+`--keep-going` makes chezmoi continue past a file or script that fails, then list the errors
+at the end. Without it, the first error stops everything after it. **Expect two errors on a
+new machine:** the nvim-plugin and VS Code-extension scripts report `SKIPPED ... not
+installed`, because `nvim` and `code` only arrive in step 5. That is normal; step 6 runs them
+again.
 
 **3a. Load the `debugpc` key into the Windows SSH agent** (Windows only, once per machine).
 In an **administrator** PowerShell, enable the agent service, which is disabled by default:
@@ -178,7 +184,31 @@ taste; `CurrentUser` doesn't need admin):
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
-then re-run `chezmoi apply --less-interactive`.
+then re-run `chezmoi apply --less-interactive --keep-going`.
+
+**5. Install the software** (Windows): see the winget command under "This repo is config only"
+below. Then open a new terminal so `nvim` and `code` are on `PATH`.
+
+**6. Run apply once more:**
+```bash
+chezmoi apply --less-interactive --keep-going
+```
+This runs the scripts that step 3 skipped (nvim plugins, VS Code extensions). It should end
+with no errors. `chezmoi status` then prints nothing.
+
+### What happens when something fails
+
+- **A script that fails is retried on the next `chezmoi apply`.** chezmoi only records a script
+  as done when it exits 0. The restore scripts exit 1 when their tool is missing or a step
+  fails, so nothing is skipped for good.
+- **One bad VS Code extension does not block the others.** The script installs the rest, then
+  lists the failures and exits 1. If an extension no longer exists, remove its line from
+  `~/.vscode/extensions.txt` and run `chezmoi re-add`.
+- **One unavailable winget package does not block the others**, because of
+  `--ignore-unavailable`.
+- **The font download can fail** with no network or behind a proxy. The other scripts still run
+  under `--keep-going`, and the next apply retries the font.
+- **Re-running apply is always safe.** It only changes what still differs from the repo.
 
 ## Encrypted files
 

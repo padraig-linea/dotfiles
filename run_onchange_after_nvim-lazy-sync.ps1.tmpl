@@ -3,5 +3,17 @@
 # lazy-lock.json's content changes (this comment embeds its hash so
 # chezmoi detects the change):
 # lazy-lock.json sha256sum: {{ include ".chezmoitemplates/nvim/lazy-lock.json" | sha256sum }}
+
+# Exit 1 when nvim is missing. chezmoi only records a script as done when it
+# exits 0, so a failed run is retried on the next `chezmoi apply`. Without this
+# check PowerShell reports the missing command but still exits 0, and chezmoi
+# would never run the restore again.
+if (-not (Get-Command nvim -ErrorAction SilentlyContinue)) {
+    Write-Output "SKIPPED nvim plugin restore: nvim is not installed."
+    Write-Output "Install it (see README: winget import), then run 'chezmoi apply' again."
+    exit 1
+}
+
 nvim --headless "+Lazy! restore" +qa
+exit $LASTEXITCODE
 {{- end -}}

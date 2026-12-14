@@ -4,5 +4,28 @@
 # extensions.txt's content changes (this comment embeds its hash so
 # chezmoi detects the change):
 # extensions.txt sha256sum: {{ include "dot_vscode/extensions.txt" | sha256sum }}
-cat "$HOME/.vscode/extensions.txt" | xargs -L1 code --install-extension
+
+# chezmoi only records a script as done when it exits 0, so a failed run is
+# retried on the next `chezmoi apply`. Exit 1 when `code` is missing or when
+# any extension fails. One failed extension never stops the others.
+if ! command -v code >/dev/null 2>&1; then
+    echo "SKIPPED VS Code extension restore: 'code' is not installed or not on PATH."
+    echo "Install VS Code, then run 'chezmoi apply' again."
+    exit 1
+fi
+
+failed=""
+while IFS= read -r ext || [ -n "$ext" ]; do
+    [ -z "$ext" ] && continue
+    code --install-extension "$ext" </dev/null || failed="$failed $ext"
+done < "$HOME/.vscode/extensions.txt"
+
+if [ -n "$failed" ]; then
+    echo ""
+    echo "FAILED to install VS Code extension(s):"
+    for ext in $failed; do echo "  $ext"; done
+    echo "All other extensions were installed. 'chezmoi apply' retries this script next time."
+    echo "If an extension no longer exists, remove its line from ~/.vscode/extensions.txt and run 'chezmoi re-add'."
+    exit 1
+fi
 {{- end -}}

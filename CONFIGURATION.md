@@ -35,7 +35,10 @@ some things are repeated from there for that reason.
 
 chezmoi scripts run as part of `chezmoi apply`. `run_onchange_` scripts re-run whenever the
 content they're keyed to changes; `run_once_` scripts run once and only re-run if edited or if
-the previous run failed.
+the previous run failed. chezmoi only records a script as done when it exits 0, so the two
+restore scripts below exit 1 when their tool (`nvim`, `code`) is missing or a step fails. The
+next `chezmoi apply` then retries them. Use `chezmoi apply --keep-going` so one failed script
+does not stop the others.
 
 | Script | Type | What it does |
 |---|---|---|

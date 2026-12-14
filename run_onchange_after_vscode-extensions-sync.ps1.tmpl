@@ -3,5 +3,29 @@
 # extensions.txt's content changes (this comment embeds its hash so
 # chezmoi detects the change):
 # extensions.txt sha256sum: {{ include "dot_vscode/extensions.txt" | sha256sum }}
-Get-Content "$HOME\.vscode\extensions.txt" | ForEach-Object { code --install-extension $_ }
+
+# chezmoi only records a script as done when it exits 0, so a failed run is
+# retried on the next `chezmoi apply`. Exit 1 when `code` is missing or when
+# any extension fails. One failed extension never stops the others.
+if (-not (Get-Command code -ErrorAction SilentlyContinue)) {
+    Write-Output "SKIPPED VS Code extension restore: 'code' is not installed or not on PATH."
+    Write-Output "Install VS Code (see README: winget import), open a new terminal, then run 'chezmoi apply' again."
+    exit 1
+}
+
+$failed = @()
+Get-Content "$HOME\.vscode\extensions.txt" | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object {
+    code --install-extension $_
+    if ($LASTEXITCODE -ne 0) { $failed += $_ }
+}
+
+if ($failed.Count -gt 0) {
+    Write-Output ""
+    Write-Output "FAILED to install $($failed.Count) VS Code extension(s):"
+    $failed | ForEach-Object { Write-Output "  $_" }
+    Write-Output "All other extensions were installed. 'chezmoi apply' retries this script next time."
+    Write-Output "If an extension no longer exists, remove its line from ~/.vscode/extensions.txt and run 'chezmoi re-add'."
+    exit 1
+}
+exit 0
 {{- end -}}
