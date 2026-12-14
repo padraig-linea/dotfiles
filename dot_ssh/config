@@ -5,12 +5,6 @@
 #     User git
 #     IdentityFile ~/.ssh/id_ed25519
 
-Host github.com-personal
-    HostName github.com
-    User git
-    IdentityFile ~/.ssh/gh_personal
-    IdentitiesOnly yes
-
 Host debugpc 
     HostName fg-50gz1d4.linea.local
     User padraig-ssh

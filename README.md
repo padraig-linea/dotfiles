@@ -244,6 +244,7 @@ encrypted; everything else in this repo is plain text. Currently that is two fil
   name, e.g. a GitHub key generated locally as `~/.ssh/id_ed25519_github`; the shared
   `~/.ssh/config` already points at that name. This controls which files are written, not
   access: the encrypted keys are still in the repo clone, and `key.txt` would decrypt them.
+  See "GitHub over SSH on a machine without the keys" below for the setup.
 - **To change the answer later:** edit `restoreSshKeys` in `~/.config/chezmoi/chezmoi.toml`,
   or delete that file and run `chezmoi init` again. Changing yes to no stops chezmoi managing
   the key files; it does not delete them.
@@ -251,6 +252,39 @@ encrypted; everything else in this repo is plain text. Currently that is two fil
   SSH key named `id_*` is covered by the same question automatically.
 - **The Windows SSH agent's copy of a key does not move between machines.** It is stored in
   the registry, tied to the Windows account. The key file is what gets backed up.
+
+### GitHub over SSH on a machine without the keys
+
+The shared `~/.ssh/config` tells ssh to use **only** `~/.ssh/id_ed25519_github` for
+`github.com` (`IdentitiesOnly yes`). A machine that answered no has no such file, so
+`ssh -T git@github.com` fails with:
+```
+no such identity: ...\.ssh/id_ed25519_github: No such file or directory
+git@github.com: Permission denied (publickey).
+```
+Give that machine its own key under that name. Do not edit `~/.ssh/config` there: chezmoi
+manages it on every machine, so the edit shows as drift and the next apply reverts it.
+
+- **If the machine already has a GitHub key under another name** (e.g. `id_ed25519`), copy it:
+  ```powershell
+  Copy-Item $HOME\.ssh\id_ed25519     $HOME\.ssh\id_ed25519_github
+  Copy-Item $HOME\.ssh\id_ed25519.pub $HOME\.ssh\id_ed25519_github.pub
+  ```
+- **Otherwise generate one** and add the `.pub` contents to your GitHub account (Settings →
+  SSH and GPG keys):
+  ```powershell
+  ssh-keygen -t ed25519 -f $HOME\.ssh\id_ed25519_github
+  ```
+
+**If ssh then reports `Load key "...": bad permissions`** (Windows only): Windows OpenSSH
+refuses a private key that any other account can read. Git Bash uses Windows OpenSSH (see
+`.bashrc`), so this applies there too. It happens when another account has access to the
+profile folder, as on `debugpc`. Restrict the key to its owner:
+```powershell
+icacls $HOME\.ssh\id_ed25519_github /inheritance:r /grant:r "$env:COMPUTERNAME\${env:USERNAME}:(F)" "NT AUTHORITY\SYSTEM:(F)" "BUILTIN\Administrators:(F)"
+```
+For a domain or Entra ID account, replace `$env:COMPUTERNAME` with `$env:USERDOMAIN`. Check
+with `ssh -T git@github.com`; it should answer `Hi <user>! You've successfully authenticated`.
 
 ## This repo is config only — software still needs installing separately
 
