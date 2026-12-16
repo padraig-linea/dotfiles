@@ -208,3 +208,10 @@ ssh() { /c/Windows/System32/OpenSSH/ssh.exe "$@"; printf '\e[?9001l'; }
 # Convert it, unless it is already valid UTF-8 (e.g. an ASCII name).
 iconv -f UTF-8 -t UTF-8 <<< "$HOSTNAME" &>/dev/null ||
     PS1="${PS1//\\h/$(iconv -f CP1252 -t UTF-8 <<< "$HOSTNAME")}"
+
+# Start SSH sessions on the Tower in the Onion project. This is done here because
+# its Windows sshd does not run an ssh RemoteCommand in terminal sessions.
+if [[ $- == *i* && -n $SSH_CONNECTION && $COMPUTERNAME == PADRAIG-TOWER &&
+      $SHLVL -eq 1 && $PWD == "$HOME" ]]; then
+    cd /w/Projects/Onion/
+fi
