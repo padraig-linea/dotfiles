@@ -203,3 +203,8 @@ export LANG=en_IE.UTF-8
 # drops the connection on terminal resize ("poll: No error").
 # The printf switches win32-input-mode off again after an unclean exit.
 ssh() { /c/Windows/System32/OpenSSH/ssh.exe "$@"; printf '\e[?9001l'; }
+
+# Windows returns the hostname in CP1252, which a UTF-8 prompt shows as a box.
+# Convert it, unless it is already valid UTF-8 (e.g. an ASCII name).
+iconv -f UTF-8 -t UTF-8 <<< "$HOSTNAME" &>/dev/null ||
+    PS1="${PS1//\\h/$(iconv -f CP1252 -t UTF-8 <<< "$HOSTNAME")}"
