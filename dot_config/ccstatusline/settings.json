@@ -42,7 +42,12 @@
       },
       {
         "id": "cb0be5f4-2fca-4423-996a-57551410d9dc",
-        "type": "weekly-opus-usage",
+        "type": "fable-weekly-usage",
+        "backgroundColor": "bgBrightCyan"
+      },
+      {
+        "id": "3efcb9c4-d5d1-41b6-aac4-b143c164db89",
+        "type": "fable-weekly-limit-timer",
         "backgroundColor": "bgBrightCyan"
       },
       {
