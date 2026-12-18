@@ -1,3 +1,10 @@
+--------------------------------------------------------------------------------
+-- REMINDER: keep the key cheat sheet up to date.
+-- When you add, change or remove a keymap, here or in lua/config/diff.lua or
+-- lua/plugins/*.lua, update doc/my-keys.txt too (open it with :h my-keys).
+-- After adding a new help tag there, run :helptags ALL.
+--------------------------------------------------------------------------------
+
 -- Keymaps. Leader (<space>) is set in init.lua before this file loads.
 
 local map = vim.keymap.set

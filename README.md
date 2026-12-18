@@ -94,7 +94,8 @@ Nothing reaches GitHub until that push happens.
 ## What's tracked here
 
 - `dot_bashrc`, `dot_bash_profile` — Git Bash shell config (fully portable, no OS branching needed)
-- `dot_gitconfig` — global git identity (name/email)
+- `dot_gitconfig.tmpl` — global git identity (name/email) and diff tool settings. The nvim
+  path for `nvimdiff` is set on Windows only
 - `dot_ssh/config` — SSH host aliases/settings only, never keys (started empty — see `CONFIGURATION.md`)
 - `dot_ssh/encrypted_id_ed25519_debugpc.age` + `dot_ssh/id_ed25519_debugpc.pub` — the SSH key
   pair for `debugpc`. The private key is age-encrypted; see "Encrypted files" below
@@ -111,8 +112,9 @@ Nothing reaches GitHub until that push happens.
   every OS, so no templating needed —
   see `CONFIGURATION.md` for what's deliberately excluded from `~/.claude/` (credentials,
   session history, caches, org-managed policy)
-- `.chezmoitemplates/nvim/` (10 files) + its 20 `.tmpl` wrappers — Neovim config, built
-  specifically to back the `asvetliakov/vscode-neovim` VS Code extension
+- `.chezmoitemplates/nvim/` (18 files) + its 36 `.tmpl` wrappers — Neovim config, built
+  mainly to back the `asvetliakov/vscode-neovim` VS Code extension. Standalone Neovim is also
+  the git diff tool
 
 ## What's deliberately NOT tracked
 

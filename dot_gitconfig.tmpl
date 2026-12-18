@@ -1,0 +1,18 @@
+[user]
+	name = Pádraig Owens
+	email = padraig.owens@linea-research.co.uk
+[diff]
+	tool = nvimdiff
+[difftool "vscode"]
+	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
+[difftool]
+	prompt = false
+	trustExitCode = true
+[safe]
+	directory = *
+{{- if eq .chezmoi.os "windows" }}
+[difftool "nvimdiff"]
+	path = C:/Program Files/Neovim/bin/nvim.exe
+{{- end }}
+[alias]
+	dv = "!f() { cd \"${GIT_PREFIX:-.}\" && nvim -c \"DiffviewOpen $*\"; }; f"

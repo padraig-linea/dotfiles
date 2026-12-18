@@ -26,7 +26,7 @@ alias gco="git checkout"
 alias gdf="git difftool"
 alias gdfs="git diff --staged"
 alias gdfno="git diff --name-only"
-gdt() { git difftool "$@" &> /tmp/difftool.log & disown; }
+alias gdv="git dv"
 alias gfat="git fetch --all --tags"
 alias gcs="git commit -s"
 alias gca="git commit --amend"

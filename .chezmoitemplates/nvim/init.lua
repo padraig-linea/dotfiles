@@ -15,4 +15,5 @@ vim.g.maplocalleader = " "
 
 require("config.options")
 require("config.keymaps")
+require("config.diff")
 require("config.lazy")

@@ -1,0 +1,121 @@
+*my-keys.txt*    Personal key reference for standalone Neovim (git, diffs)
+
+Open with `:h my-keys`. Leader is <Space>.
+Most keys here are standalone only: they don't apply under vscode-neovim.
+
+Keep this file in sync with the keymaps. See |my-keys-files| for sources.
+
+==============================================================================
+CONTENTS                                                    *my-keys-contents*
+
+  1. Finding keys ........................................ |my-keys-find|
+  2. Shell aliases ....................................... |my-keys-shell|
+  3. git difftool (nvimdiff) ............................. |my-keys-difftool|
+  4. gitsigns ............................................ |my-keys-gitsigns|
+  5. diffview ............................................ |my-keys-diffview|
+  6. Source files ........................................ |my-keys-files|
+
+==============================================================================
+1. FINDING KEYS                                                 *my-keys-find*
+
+  <Space>  (pause)      which-key pop-up: every <leader> mapping
+  <Space>?              which-key: mappings for the current buffer only
+  <C-w>    (pause)      which-key: window commands
+  g?                    diffview: help for the panel you're in
+  :nmap <leader>h       raw list of mappings under a prefix
+  :h diffview-maps      full diffview keymap docs
+  :h diffview-commands  full diffview command docs
+
+==============================================================================
+2. SHELL ALIASES                                               *my-keys-shell*
+
+  gdf                   git difftool (nvimdiff, one file at a time)
+  gdf -- {file}         difftool for one file
+  gdv                   git dv: diffview of all uncommitted changes
+  gdv -- {file}         diffview for one file
+  gdv main...HEAD       diffview of everything this branch changed
+  gdv HEAD~3            diffview of working tree against 3 commits ago
+
+  Paths with spaces need escaping: `gdv -- my\\ file.txt`
+
+==============================================================================
+3. GIT DIFFTOOL (NVIMDIFF)                                  *my-keys-difftool*
+
+Git opens each changed file in its own `nvim -d`, one after another.
+
+  ]c / [c               next / previous change
+  <C-w>w                switch pane
+  <leader>q   or :qa    close this file, go to the next one
+  <leader>Q   or :cqa   stop git difftool, skip the remaining files
+
+`:cqa` only stops difftool because difftool.trustExitCode = true.
+
+==============================================================================
+4. GITSIGNS                                                 *my-keys-gitsigns*
+
+Active in files tracked by git. Signs: + added, ~ changed, _ deleted.
+
+  ]c / [c               next / previous hunk (diff jump in diff mode)
+  <leader>hs            stage hunk (visual: selected lines)
+  <leader>hr            reset hunk (visual: selected lines)
+  <leader>hS            stage whole buffer
+  <leader>hR            reset whole buffer
+  <leader>hp            preview hunk
+  <leader>hb            blame current line (full commit)
+  <leader>hd            diff buffer against the index (split)
+  <leader>tb            toggle inline blame
+  ih                    hunk text object, e.g. `vih`, `dih`
+
+==============================================================================
+5. DIFFVIEW                                                 *my-keys-diffview*
+
+Open ~
+  <leader>gd            uncommitted changes          :DiffviewOpen
+  <leader>gf            current file only            :DiffviewOpen -- %
+  <leader>gh            history of current file      :DiffviewFileHistory %
+  <leader>gH            history of whole repo        :DiffviewFileHistory
+  <leader>gq            close diffview               :DiffviewClose
+                        branch since main            :DiffviewOpen main...HEAD
+
+Move ~
+  <Tab> / <S-Tab>       next / previous file (from anywhere)
+  ]c / [c               next / previous change in the file
+  <leader>e             focus the file panel
+  <leader>b             show / hide the file panel
+  <C-w>l / <C-w>h       panel -> diff / left pane -> panel
+  <C-w>w                cycle windows
+  gf                    open the file for normal editing
+
+File panel ~
+  j / k                 move between files
+  <CR>  o  l            open the file's diff (cursor stays in the panel)
+  -  or  s              stage / unstage file
+  S / U                 stage all / unstage all
+  i                     toggle list / tree view
+  R                     refresh the file list
+  X                     DANGER: restore file, discards your changes
+
+Right-hand pane ~
+  do                    take the left version of this change (reverts it)
+
+Quit ~
+  <leader>gq            close diffview, Neovim stays open
+  :qa                   quit Neovim (e.g. after `gdv`)
+
+==============================================================================
+6. SOURCE FILES                                                *my-keys-files*
+
+Update this file when you change keys in any of these:
+
+  ~/.gitconfig                       difftool, trustExitCode, alias dv
+  ~/.bashrc                          gdf, gdv
+  lua/config/keymaps.lua             general keymaps
+  lua/config/diff.lua                <leader>q / <leader>Q in `nvim -d`
+  lua/plugins/gitsigns.lua           <leader>h..., <leader>tb, ]c, ih
+  lua/plugins/diffview.lua           <leader>g...
+  lua/plugins/which-key.lua          <leader>?, group names
+
+After adding a new tag to this file, run `:helptags ALL`. That rebuilds
+doc/tags in your config folder.
+
+ vim:tw=78:ts=8:ft=help:norl:
